@@ -24,6 +24,7 @@ from .domain.entities import Guest
 from .domain.enums import OrderStatus
 from .domain.errors import DomainError
 from .domain.money import format_money
+from .infrastructure.backup import backup_database
 from .infrastructure.seed import DEMO_PASSWORD, seed_demo
 
 
@@ -197,6 +198,9 @@ def main(argv: list[str] | None = None) -> int:
     export_parser = sub.add_parser("export-log", help="导出操作日志到 exports/")
     export_parser.add_argument("--db", default="./qiju.db")
     export_parser.add_argument("--out", required=True)
+    backup_parser = sub.add_parser("backup", help="备份数据库")
+    backup_parser.add_argument("--db", default="./qiju.db")
+    backup_parser.add_argument("--target", required=True)
     args = parser.parse_args(argv)
     if args.command == "demo":
         return demo()
@@ -210,6 +214,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "export-log":
         export_log(args.db, args.out)
+        return 0
+    if args.command == "backup":
+        backup_database(args.db, args.target)
+        print(f"备份完成：{args.target}")
         return 0
     return 1
 
