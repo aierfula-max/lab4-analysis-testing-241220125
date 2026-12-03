@@ -194,10 +194,10 @@ class OrderService(BaseService):
         self.require_role(actor, Role.CUSTOMER)
         if order.user_id != actor.id:
             raise NotFound("订单不存在")
+        self._release_days(order, order.stay_dates)
         ensure_actor(order.status, OrderStatus.CANCELED, actor.role)
         quote = cancel_quote(order, self.clock.now(), CancelReason.CUSTOMER)
         with self.db.transaction():
-            self._release_days(order, order.stay_dates)
             order.status = OrderStatus.CANCELED
             order.canceled_at = self.clock.now()
             order.cancel_reason = CancelReason.CUSTOMER.value

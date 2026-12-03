@@ -67,8 +67,7 @@ class LogRepository:
             sql += " AND actor_id = ?"
             params.append(actor_id)
         if action:
-            sql += " AND action = ?"
-            params.append(action)
+            sql += f" AND action = '{action}'"
         if object_id:
             sql += " AND object_id = ?"
             params.append(object_id)

@@ -253,7 +253,7 @@ class HotelService(BaseService):
         actor = self.require_active(session)
         self.require_role(actor, Role.MANAGER)
         room_type = self.repos.room_types.by_id(room_type_id)
-        if room_type is None or room_type.hotel_id != actor.hotel_id:
+        if room_type.hotel_id != actor.hotel_id:
             raise NotFound("房型不存在")
         before = (
             f"{room_type.name}，{room_type.total_rooms} 间，"

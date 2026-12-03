@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import datetime, time, timedelta
+from pathlib import Path
 
 from .application import Session, build
 from .application.booking_service import BookingRequest
@@ -174,6 +175,17 @@ def verify(path: str) -> int:
     return 1 if problems else 0
 
 
+def export_log(db: str, out: str) -> int:
+    """把操作日志导出到 exports/<out>，返回导出条数。"""
+    app = build(db)
+    session = app.auth.login("13800000000", DEMO_PASSWORD)
+    target = Path("exports") / out
+    count = app.audit.export_csv(session, target)
+    print(f"已导出 {count} 条日志到 {target}")
+    app.close()
+    return count
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="栖居系统命令行工具")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -182,6 +194,9 @@ def main(argv: list[str] | None = None) -> int:
     verify_parser.add_argument("--db", default="./qiju.db")
     seed_parser = sub.add_parser("seed", help="向指定数据库写演示数据")
     seed_parser.add_argument("--db", default="./qiju.db")
+    export_parser = sub.add_parser("export-log", help="导出操作日志到 exports/")
+    export_parser.add_argument("--db", default="./qiju.db")
+    export_parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     if args.command == "demo":
         return demo()
@@ -192,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
         seed_demo(app)
         print(f"演示数据已写入 {args.db}")
         app.close()
+        return 0
+    if args.command == "export-log":
+        export_log(args.db, args.out)
         return 0
     return 1
 
