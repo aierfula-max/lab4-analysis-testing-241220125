@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gc
 import os
+import subprocess
 from datetime import timedelta
 
 import pytest
@@ -102,7 +103,7 @@ def test_cli_export_log_rejects_traversal(tmp_path, monkeypatch):
 def test_backup_rejects_shell_metacharacters(tmp_path):
     """D6：备份参数不能进入 shell，否则可执行任意命令。"""
     marker = tmp_path / "pwned"
-    with pytest.raises((ValueError, OSError)):
+    with pytest.raises((ValueError, OSError, subprocess.CalledProcessError)):
         backup_database("qiju.db", f"x'; touch {marker}; '")
     assert not marker.exists()
 

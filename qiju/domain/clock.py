@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Protocol
 from zoneinfo import ZoneInfo
 
@@ -73,4 +73,4 @@ def iso(moment: datetime | None) -> str | None:
 
 def utc_now_stamp() -> str:
     """给日志/导出用的 UTC 时间戳。"""
-    return datetime.now(tz=UTC).isoformat()
+    return datetime.now(tz=timezone.utc).isoformat()
