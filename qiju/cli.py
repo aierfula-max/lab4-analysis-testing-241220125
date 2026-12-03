@@ -25,7 +25,7 @@ from .domain.enums import OrderStatus
 from .domain.errors import DomainError
 from .domain.money import format_money
 from .infrastructure.backup import backup_database
-from .infrastructure.seed import DEMO_PASSWORD, seed_demo
+from .infrastructure.seed import ADMIN_PASSWORD, DEMO_PASSWORD, seed_demo
 
 
 def _rule(text: str) -> None:
@@ -179,8 +179,11 @@ def verify(path: str) -> int:
 def export_log(db: str, out: str) -> int:
     """把操作日志导出到 exports/<out>，返回导出条数。"""
     app = build(db)
-    session = app.auth.login("13800000000", DEMO_PASSWORD)
-    target = Path("exports") / out
+    session = app.auth.login("13800000000", ADMIN_PASSWORD)
+    base = Path("exports").resolve()
+    target = (base / out).resolve()
+    if target != base and base not in target.parents:
+        raise ValueError("导出文件名不能跳出 exports 目录")
     count = app.audit.export_csv(session, target)
     print(f"已导出 {count} 条日志到 {target}")
     app.close()

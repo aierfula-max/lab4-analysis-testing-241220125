@@ -92,7 +92,8 @@ class AuthService(BaseService):
             if self.repos.users.by_phone(phone) is not None:
                 raise Conflict("该手机号不可用，请尝试登录或联系客服")
             self.repos.users.add(user)
-            self.repos.invitations.mark_used(invitation.code, user.id, now)
+            if not self.repos.invitations.mark_used(invitation.code, user.id, now):
+                raise Conflict("邀请码已被使用")
             self.write_log(
                 user=user,
                 action=AuditAction.USER_CREATE,

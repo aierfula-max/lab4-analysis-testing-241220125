@@ -159,6 +159,7 @@ class DataTable(tk.Frame):
         self._columns = list(columns)
         self._rows: dict[str, dict] = {}
         self._on_select = on_select
+        self._on_double = on_double
         keys = [item[0] for item in columns]
         self.tree = ttk.Treeview(
             self, columns=keys, show="headings", height=height, selectmode="browse"

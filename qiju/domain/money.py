@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException
 
 MAX_AMOUNT_CENTS = 99_999_999  # 999999.99 元，REQ-032 的边界用例
 
@@ -33,18 +33,23 @@ def parse_yuan(text: str) -> int:
     用 ``Decimal`` 而不是 ``float``，并且显式乘 100 后取整，
     避免 ``19.99 * 100 == 1998.9999...`` 这类问题。
     """
+    if not isinstance(text, str):
+        raise ValueError("金额必须是字符串")
     raw = text.strip().replace(",", "").replace("¥", "")
     if not raw:
         raise ValueError("金额不能为空")
     try:
         value = Decimal(raw)
-    except InvalidOperation as exc:
+        if not value.is_finite():
+            raise ValueError(f"无法识别的金额：{text}")
+        if value < 0:
+            raise ValueError("金额不能为负")
+        exponent = value.as_tuple().exponent
+        if not isinstance(exponent, int) or exponent < -2:
+            raise ValueError("金额最多两位小数")
+        cents = int(value * 100)
+    except DecimalException as exc:
         raise ValueError(f"无法识别的金额：{text}") from exc
-    if value < 0:
-        raise ValueError("金额不能为负")
-    if value.as_tuple().exponent < -2:
-        raise ValueError("金额最多两位小数")
-    cents = int(value * 100)
     if cents > MAX_AMOUNT_CENTS:
         raise ValueError("金额超出允许范围")
     return cents

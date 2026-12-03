@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+*.db
+*.db-wal
+*.db-shm
+exports/
+build/
+dist/
+*.egg-info/

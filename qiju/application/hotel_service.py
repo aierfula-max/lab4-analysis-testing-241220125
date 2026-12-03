@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 
 from ..domain.entities import ConfirmPolicy, Hotel, RoomType, new_id
 from ..domain.enums import AuditAction, AuditStatus, BusinessStatus, Role
@@ -253,7 +252,7 @@ class HotelService(BaseService):
         actor = self.require_active(session)
         self.require_role(actor, Role.MANAGER)
         room_type = self.repos.room_types.by_id(room_type_id)
-        if room_type.hotel_id != actor.hotel_id:
+        if room_type is None or room_type.hotel_id != actor.hotel_id:
             raise NotFound("房型不存在")
         before = (
             f"{room_type.name}，{room_type.total_rooms} 间，"
@@ -270,7 +269,7 @@ class HotelService(BaseService):
             target_total,
             target_price,
         )
-        max_sold = self.repos.inventory.max_sold(room_type_id, date.today())
+        max_sold = self.repos.inventory.max_sold(room_type_id, self.clock.now().date())
         if target_total < max_sold:
             raise Conflict(f"可售房间数不能低于未来已售出的 {max_sold} 间")
         with self.db.transaction():

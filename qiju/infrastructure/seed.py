@@ -25,6 +25,9 @@ from ..domain.validation import date_range
 from ..infrastructure.security import hash_password
 
 DEMO_PASSWORD = "Qiju@2026"
+ADMIN_PASSWORD = "Admin@2026"
+MANAGER_PASSWORD = "Manager@2026"
+FRONT_PASSWORD = "Front@2026"
 
 
 def seed_demo(app: Application, *, now: datetime | None = None) -> dict[str, str]:
@@ -105,10 +108,10 @@ def _seed_org(app: Application, moment: datetime) -> dict[str, Hotel]:
         repos.users.add(user)
         return user
 
-    add_user("13800000000", Role.PLATFORM_ADMIN, "平台管理员", password="Admin@2026")
-    add_user("13900000001", Role.MANAGER, "陈栖", hotels["fzm"].id, "Manager@2026")
-    add_user("13900000002", Role.MANAGER, "许南", hotels["xjkw"].id, "Manager@2026")
-    add_user("13700000001", Role.FRONT_DESK, "小林", hotels["fzm"].id, "Front@2026")
+    add_user("13800000000", Role.PLATFORM_ADMIN, "平台管理员", password=ADMIN_PASSWORD)
+    add_user("13900000001", Role.MANAGER, "陈栖", hotels["fzm"].id, MANAGER_PASSWORD)
+    add_user("13900000002", Role.MANAGER, "许南", hotels["xjkw"].id, MANAGER_PASSWORD)
+    add_user("13700000001", Role.FRONT_DESK, "小林", hotels["fzm"].id, FRONT_PASSWORD)
     add_user("13600000001", Role.CUSTOMER, "林小满")
     add_user("13600000002", Role.CUSTOMER, "周予安")
     add_user("13600000003", Role.CUSTOMER, "苏澜")

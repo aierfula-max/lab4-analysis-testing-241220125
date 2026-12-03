@@ -87,8 +87,9 @@ class InvitationRepository:
         )
         return invitation_from_row(row) if row else None
 
-    def mark_used(self, code: str, user_id: str, moment: datetime) -> None:
-        self.db.execute(
+    def mark_used(self, code: str, user_id: str, moment: datetime) -> bool:
+        """原子消费邀请码；返回 False 表示已被别人抢先使用。"""
+        cursor = self.db.execute(
             """
             UPDATE invitation_codes
                SET used_by = ?, used_at = ?
@@ -96,3 +97,4 @@ class InvitationRepository:
             """,
             (user_id, iso(moment), code),
         )
+        return cursor.rowcount == 1

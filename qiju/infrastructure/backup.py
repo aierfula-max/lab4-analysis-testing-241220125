@@ -10,5 +10,12 @@ import subprocess
 
 
 def backup_database(db_path: str, target: str) -> None:
-    """调用 sqlite3 的 ``.backup`` 命令，把数据库复制到 target。"""
-    subprocess.run(f"sqlite3 {db_path} '.backup {target}'", shell=True, check=True)
+    """调用 sqlite3 的 ``.backup`` 命令，把数据库复制到 target。
+
+    参数以列表形式传入，不经过 shell；``target`` 里即使有 ``;``/``'``
+    也只会被当成文件名，而不是命令分隔符。
+    """
+    subprocess.run(
+        ["sqlite3", db_path, f".backup {target}"],
+        check=True,
+    )

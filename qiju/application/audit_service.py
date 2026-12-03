@@ -83,28 +83,27 @@ class AuditService(BaseService):
         logs = self.query(session, filters)
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        handle = target.open("w", encoding="utf-8-sig", newline="")
-        writer = csv.writer(handle)
-        writer.writerow(CSV_HEADER)
-        for log in logs:
-            writer.writerow(
-                [
-                    log.id,
-                    log.created_at.isoformat() if log.created_at else "",
-                    log.actor_id or "system",
-                    log.actor_role,
-                    log.hotel_id or "全平台",
-                    log.action,
-                    log.object_type,
-                    log.object_id,
-                    log.before_value,
-                    log.after_value,
-                    log.reason,
-                    log.ip,
-                    log.request_id,
-                ]
-            )
-        handle.close()
+        with target.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(CSV_HEADER)
+            for log in logs:
+                writer.writerow(
+                    [
+                        log.id,
+                        log.created_at.isoformat() if log.created_at else "",
+                        log.actor_id or "system",
+                        log.actor_role,
+                        log.hotel_id or "全平台",
+                        log.action,
+                        log.object_type,
+                        log.object_id,
+                        log.before_value,
+                        log.after_value,
+                        log.reason,
+                        log.ip,
+                        log.request_id,
+                    ]
+                )
         with self.db.transaction():
             self.write_log(
                 user=actor,
